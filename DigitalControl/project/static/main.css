@@ -1,0 +1,176 @@
+@charset "utf-8";
+body {
+    background-color: rgb(30, 30, 30);
+    color: aliceblue;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: small;
+}
+
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+.formGrid {
+    display: grid;
+    grid-template-columns: max-content 1fr max-content; 
+    gap: 12px 15px;
+    align-items: center;
+}
+
+a, button, input, select {
+    color: aliceblue;
+    align-self: center;
+    background-color: rgb(43,43,43);
+    border-radius: 5px;
+    border: 2px;
+    border-color: rgb(131, 124, 124);
+    border-style: groove;
+    color-scheme: dark;
+}
+
+a:active, button:active, input:active, select:active{
+    transform: scale(0.98);
+    background-color: rgb(131, 124, 124);
+}
+
+a:hover, button:hover, input:hover, select:hover{
+    background-color: rgb(131, 124, 124);
+}
+
+.inline{
+    text-align: center;
+    display: flex;
+    justify-content: space-around;
+}
+
+.box {
+    text-align: start;
+    position: relative;  
+    border-color: gray;
+    border-style: groove;
+    border-radius: 5px;
+}
+
+.container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.left-group {
+    width: 30%;
+}
+
+.right-group {
+    width: 70%;
+}
+
+.cameraBox {
+    border-style: groove;
+    border-radius: 5px;
+    border-color: rgb(28, 28, 28);
+    height: max-content;
+    /* min-height: 440px; */
+}
+
+.checkboxRow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.checkboxRow input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #38bdf8;
+    color-scheme: dark;
+    cursor: pointer;
+    margin: 0;
+}
+
+#video-stream {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    z-index: 1;
+}
+
+.hidden {
+    display: none;
+}
+
+.video-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #111;
+    border: 2px solid #444;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.video-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    user-select: none;
+    background: repeating-linear-gradient(
+        45deg,
+        #1a1a1a,
+        #1a1a1a 10px,
+        #202020 10px,
+        #202020 20px
+    );
+}
+
+#video-stream.hidden {
+    display: none;
+}
+
+.message {
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+.message.error   { background: #b3261e; color: #fff; }
+.message.success { background: #1e6b32; color: #fff; }
+
+#recordings-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    z-index: 1;
+}
+
+#recordings-video.hidden {
+    display: none;
+}
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.login-container label {
+    display: inline-block;
+    width: 70px;
+}

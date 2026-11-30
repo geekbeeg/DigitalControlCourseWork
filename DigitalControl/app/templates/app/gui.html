@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Цифровой контроль{% endblock title %}
+
+{% block content %}
+<form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Выйти из аккаунта</button>
+</form>
+<div class="container">
+    <fieldset class="box left-group">
+        <legend>Источник и обработка</legend>
+        <form id="control-form" class="formGrid" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <!-- <label>Модель:</label> -->
+            <!-- <input name="model" value="{{ model }}"></input> -->
+            <!-- <button type="button">...</button> -->
+            <!-- <input type="file" name="model" value="{{ model }}" style="grid-column: span 2;"></input> -->
+
+            <label>Сохранённые источники:</label>
+            <select id="source-select" name="source_id"
+                    style="grid-column: span 2;">
+                <option value="">Ручной ввод</option>
+
+                {% for source in sources %}
+                    <option value="{{ source.id }}"
+                            data-type="{{ source.source_type }}"
+                            data-url="{{ source.rtsp_url }}">
+                        {{ source.name }}
+                        ({{ source.get_source_type_display }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Источник:</label>
+            <input id="source-input" name="src" value="{{ src }}" style="grid-column: span 2;"></input>
+            <button type="submit" name="saveSource" value="1" style="grid-column: span 3;">
+                Сохранить источник
+            </button>
+
+            <label>Загрузить видео:</label>
+            <input type="file" id="video-file" name="video_file" accept="video/*,.mkv" style="grid-column: span 2;">
+
+            <label>Устройство:</label>
+            <select name="device" value="{{ device }}" id="" style="grid-column: span 2;">
+                <option value="0" {% if device == "0" %}selected{% endif %}>GPU</option>
+                <option value="cpu" {% if device == "cpu" %}selected{% endif %}>CPU</option>
+            </select>
+
+            <label>Порог уверенности:</label>
+            <input name="conf" value="{{ conf }}" type="number" style="grid-column: span 2;" value="0.50" min="0" max="1" step="0.1"></input>
+
+            <label class="checkboxRow" style="grid-column: span 3;">
+                <input name="modelProcess" type="checkbox" {% if modelProcess %}checked{% endif %}></input>
+                <span>Обрабатывать видеопоток моделью</span>
+            </label>
+
+            <label class="checkboxRow" style="grid-column: span 3;">
+                <input name="saveFragments" type="checkbox" {% if saveFragments %}checked{% endif %}></input>
+                <span>Сохранять фрагменты нарушений</span>
+            </label>
+            <span style="grid-column: 1/-1; display: flex;">
+                <button id="btn-run" type="submit" name="run" style="flex: 1;">&#9658 Запустить</button>
+                <button id="btn-stop" type="submit" name="stop" style="flex: 1;">&#9724 Остановить</button>
+                <button type="button" data-url="{% url 'recordings' %}" onclick="window.location.href=this.dataset.url">
+                    &#128194 Просмотр записей
+                </button>
+            </span>
+        </form>
+    </fieldset>
+
+    <div class="cameraBox right-group">
+        <div class="video-frame">
+            <div class="video-placeholder">
+                <span>Нет видео</span>
+            </div>
+            <img id="video-stream" class="hidden" alt="Видеопоток">
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('control-form');
+            const btnRun = document.getElementById('btn-run');
+            const btnStop = document.getElementById('btn-stop');
+            const video = document.getElementById('video-stream');
+
+            const sourceSelect = document.getElementById('source-select');
+            const sourceInput = document.getElementById('source-input');
+            const videoFileInput = document.getElementById('video-file');
+
+            videoFileInput.addEventListener('change', () => {
+                if (videoFileInput.files.length > 0) {
+                    sourceSelect.value = '';
+                    sourceSelect.dispatchEvent(new Event('change'));
+                }
+            });
+
+            sourceSelect.addEventListener('change', () => {
+                const option = sourceSelect.selectedOptions[0];
+
+                if (!sourceSelect.value) {
+                    sourceInput.value = '';
+                    sourceInput.disabled = false;
+                    return;
+                }
+
+                if (option.dataset.type === 'rtsp') {
+                    sourceInput.value = option.dataset.url;
+                } else {
+                    sourceInput.value = 'Загруженный видеофайл';
+                }
+
+                sourceInput.disabled = true;
+            });
+
+            form.addEventListener('submit', async (e) => {
+                const clicked = e.submitter;
+
+                if (clicked?.name === 'viewFragments') {
+                    return;
+                }
+
+                e.preventDefault();
+
+                if (!clicked) return;
+
+                const formData = new FormData(form);
+                formData.set(clicked.name, '1');
+
+                try {
+                    const resp = await fetch('', {method: 'POST', body: formData});
+
+                    const data = await resp.json();
+
+                    if (!resp.ok) {
+                        alert(data.error || 'Ошибка запроса');
+                        return;
+                    }
+
+                    if (data.status === 'started') {
+                        btnRun.disabled = true;
+                        btnStop.disabled = false;
+
+                        video.src = "{% url 'video_feed' %}?t=" + Date.now();
+                        video.classList.remove('hidden');
+                    }
+
+                    else if (data.status === 'stopped') {
+                        btnRun.disabled = false;
+                        btnStop.disabled = true;
+
+                        video.src = '';
+                        video.classList.add('hidden');
+                    }
+
+                    else if (data.status === 'saved') {
+                        const typeLabel = data.source_type === 'rtsp' ? 'RTSP-камера' : 'Видеофайл';
+
+                        const option = new Option(
+                            `${data.source_name} (${typeLabel})`,
+                            data.source_id
+                        );
+
+                        option.dataset.type = data.source_type;
+                        option.dataset.url = data.source_url;
+
+                        sourceSelect.add(option);
+                        sourceSelect.value = String(data.source_id);
+                        sourceSelect.dispatchEvent(new Event('change'));
+
+                        videoFileInput.value = '';
+
+                        alert('Источник сохранён');
+                    }
+
+                } catch (err) {
+                    console.error('Ошибка запроса:', err);
+                    alert('Ошибка при обращении к серверу');
+                }
+            });
+        });
+    </script>
+        
+</div>
+{% endblock content %}

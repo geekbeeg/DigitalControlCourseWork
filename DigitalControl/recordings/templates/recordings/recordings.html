@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Просмотр записей{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <div class="left-group">
+        <button type="button" data-url="{% url 'home' %}" onclick="window.location.href=this.dataset.url">
+            Выход
+        </button>
+        <h3>Список записей</h3>
+        <div class="recordings-list">
+            {% for video in recordings %}
+                <button type="button" onclick="selectRecording('{{ video.url|escapejs }}')">
+                    {{ video.name }}
+                </button>
+            {% empty %}
+                <p>Записей нет</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="right-group">
+    <h3>Просмотр записи</h3>
+        <div class="video-frame">
+            <div id="recordings-placeholder" class="video-placeholder">
+                Выберите запись
+            </div>
+
+            <video id="recordings-video" class="hidden" controls></video>
+        </div>
+    </div>
+    <script>
+        function selectRecording(url) {
+            const player = document.getElementById("recordings-video");
+            const placeholder = document.getElementById("recordings-placeholder");
+
+            player.src = url;
+            player.classList.remove("hidden");
+            placeholder.classList.add("hidden");
+
+            player.load();
+        }
+    </script>
+</div>
+{% endblock content %}
+

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Вход{% endblock title %}
+
+{% block content %}
+<div class="login-container">
+    <form method="post">
+        {% csrf_token %}
+
+        <h2>Авторизация</h2>
+
+        {% if form.errors %}
+            <p>Неверный логин или пароль</p>
+        {% endif %}
+
+            <p>
+                <label for="id_username">Логин:</label>
+                <input type="text" name="username"
+                    id="id_username" required autofocus>
+            </p>
+            <p>
+                <label for="id_password">Пароль:</label>
+                <input type="password" name="password"
+                    id="id_password" required>
+            </p>
+        <button type="submit">Войти</button>
+    </form>
+</div>
+{% endblock %}
